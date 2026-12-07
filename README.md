@@ -1,5 +1,7 @@
 # Tabi Quote: freight email → price
 
+**Live demo:** https://tabi.jacoboposada.com · [rate card & test data](https://tabi.jacoboposada.com/data) · [dev lab](https://tabi.jacoboposada.com/lab)
+
 The LLM **reads** the email. Python **prices** it. The quote template only shows what the pricing engine returns.
 
 ```
