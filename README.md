@@ -47,7 +47,7 @@ The widget is one file (`web/static/widget.js`) and could be embedded on any sit
 The OpenAI key stays on the server; LLM endpoints have a per-IP rate limit.
 
 ## Deploy (Vercel)
-- `api/index.py` exposes the FastAPI app; `vercel.json` routes every non-static path to it.
+- `app.py` exposes the FastAPI app; Vercel detects it natively and routes every request to it.
 - Static assets live in `public/static` (served by Vercel's CDN, mounted by FastAPI locally).
 - Quote links are stateless: the link carries the confirmed request and the page re-prices it from the rate card, so a tampered link can't fake a price.
 - Set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, `LLM_CALLS_PER_MINUTE`) as environment variables.
