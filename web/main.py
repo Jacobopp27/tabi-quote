@@ -12,6 +12,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -24,6 +25,10 @@ from tabi_quote.pricing import price
 
 BASE = Path(__file__).parent
 app = FastAPI(title="Tabi Quote demo")
+
+# The chat widget is meant to be embedded on other sites with one <script> tag,
+# so its API must accept calls from any origin (no cookies or credentials involved).
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 # Static assets live in /public so Vercel serves them from its CDN; locally FastAPI serves them.
 PUBLIC = BASE.parent / "public"
 if (PUBLIC / "static").is_dir():  # on Vercel the CDN serves it and the folder isn't in the function

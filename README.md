@@ -45,7 +45,13 @@ Chat flow: free text (EN/ES) → LLM updates the request → the engine says wha
 (equipment shows each option with its price) → confirmation card editable with buttons (no LLM) → itemized quote + PDF.
 Unknown lanes are never priced; the bot suggests served lanes instead.
 
-The widget is one file (`web/static/widget.js`) and could be embedded on any site with a single `<script>` tag.
+The widget is one file (`public/static/widget.js`). To add it to any site:
+
+```html
+<script src="https://tabi.jacoboposada.com/static/widget.js" defer></script>
+```
+
+Any element with `data-open-quote` opens it (`data-prefill="..."` sends a message).
 The OpenAI key stays on the server; LLM endpoints have a per-IP rate limit.
 
 ## Deploy (Vercel)
