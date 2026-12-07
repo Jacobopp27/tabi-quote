@@ -26,7 +26,8 @@ BASE = Path(__file__).parent
 app = FastAPI(title="Tabi Quote demo")
 # Static assets live in /public so Vercel serves them from its CDN; locally FastAPI serves them.
 PUBLIC = BASE.parent / "public"
-app.mount("/static", StaticFiles(directory=PUBLIC / "static"), name="static")
+if (PUBLIC / "static").is_dir():  # on Vercel the CDN serves it and the folder isn't in the function
+    app.mount("/static", StaticFiles(directory=PUBLIC / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 templates.env.globals.update(missing_text=messages.missing_text, notice_text=messages.notice_text, fmt_date=messages.fmt_date)
 
