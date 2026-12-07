@@ -1,5 +1,10 @@
+.env
+.env.*
+!.env.example
 .venv
+.vercel
 tests
 scripts
 .claude
 .pytest_cache
+__pycache__
