@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="{{ lang[:2] }}">
+<head>
+<meta charset="utf-8">
+<title>Quote {{ q.quote_id }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1B1537; --blue:#0724D0; --accent:#4162E1; --lav:#F4F2FF; --line:#E5E8F6; --soft:#F1F3FD; --muted:#6B6888; --ok:#0E9F6E; --warn:#C2410C; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Montserrat, system-ui, sans-serif; color:var(--ink); background:#fff; }
+  .doc { max-width:720px; margin:0 auto; padding:36px 40px; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+  .brand { font-weight:800; font-size:28px; font-style:italic; color:var(--blue); letter-spacing:-.5px; line-height:1; }
+  .brand small { display:block; font-style:normal; font-weight:600; font-size:10px; letter-spacing:4px; color:var(--accent); margin-top:2px; }
+  .meta { text-align:right; font-size:12px; color:var(--muted); line-height:1.6; }
+  .meta b { color:var(--ink); font-size:14px; }
+  .pill { display:inline-block; padding:4px 12px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; margin-top:6px; }
+  .pill.quoted { background:#E3F8EF; color:var(--ok); }
+  .pill.needs_info { background:#FFF1E6; color:var(--warn); }
+  .pill.lane_not_served { background:#FDE8E8; color:#B91C1C; }
+  h1 { font-size:26px; font-weight:800; margin:28px 0 4px; }
+  h1 em { color:var(--accent); }
+  .hello { color:var(--muted); font-size:14px; margin:0 0 22px; }
+  .lane { display:flex; align-items:center; gap:14px; background:linear-gradient(120deg,#0724D0,#4162E1 60%,#7C93F0); color:#fff; border-radius:16px; padding:20px 24px; }
+  .lane .pt small { display:block; font-size:10px; letter-spacing:2px; opacity:.75; font-weight:600; }
+  .lane .pt b { font-size:19px; font-weight:800; }
+  .lane .arrow { flex:1; height:2px; background:rgba(255,255,255,.5); position:relative; }
+  .lane .arrow:after { content:"▶"; position:absolute; right:-4px; top:-9px; font-size:12px; }
+  .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 24px; }
+  .fact { background:var(--soft); border-radius:12px; padding:12px 14px; }
+  .fact small { display:block; font-size:10px; letter-spacing:1.5px; color:var(--muted); font-weight:600; text-transform:uppercase; }
+  .fact b { font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); font-weight:600; padding:0 0 8px; border-bottom:1px solid var(--line); }
+  td { padding:12px 0; border-bottom:1px solid var(--line); }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .total td { border:none; padding-top:18px; font-size:22px; font-weight:800; }
+  .total td.num { color:var(--blue); }
+  .box { border-radius:14px; padding:18px 20px; margin-bottom:18px; }
+  .box.need { background:#FFF7F0; border:1px solid #FED7AA; }
+  .box.stop { background:#FEF2F2; border:1px solid #FECACA; }
+  .box h3 { margin:0 0 8px; font-size:15px; font-weight:800; }
+  .box ul { margin:0; padding-left:18px; font-size:14px; line-height:1.7; }
+  .opts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px 0 20px; }
+  .opt { border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center; }
+  .opt small { font-size:11px; color:var(--muted); font-weight:600; }
+  .opt b { display:block; font-size:20px; font-weight:800; color:var(--blue); margin-top:4px; }
+  .notes { font-size:12px; color:var(--muted); margin-top:22px; line-height:1.6; }
+  .notes li { margin-bottom:2px; }
+  .foot { margin-top:28px; padding-top:14px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); display:flex; justify-content:space-between; }
+  .toolbar { max-width:720px; margin:16px auto 0; padding:0 40px; display:flex; justify-content:flex-end; }
+  .toolbar button { font:700 13px Montserrat; background:var(--blue); color:#fff; border:0; border-radius:10px; padding:10px 16px; cursor:pointer; }
+  @media print { .doc { padding:0; } .toolbar { display:none; } }
+  @media (max-width:600px) { .doc, .toolbar { padding-left:18px; padding-right:18px; } .facts, .opts { grid-template-columns:1fr 1fr; } .lane .pt b { font-size:15px; } }
+</style>
+</head>
+<body>
+<div class="toolbar"><button onclick="print()">{{ L.print }}</button></div>
+<div class="doc">
+  <div class="head">
+    <div class="brand">Tabi<small>CONNECT</small></div>
+    <div class="meta">
+      <b>{{ q.quote_id }}</b><br>
+      {{ L.issued }} {{ fmt_date(q.issued_on, lang) }} · {{ L.valid }} {{ fmt_date(q.valid_until, lang) }}<br>
+      <span class="pill {{ q.status.value }}">{{ L[q.status.value] }}</span>
+    </div>
+  </div>
+
+  <h1>{{ L['h_' ~ q.status.value] | safe }}</h1>
+  <p class="hello">{% if q.customer_name %}{{ L.hi.format(name=q.customer_name) }}{% else %}{{ L.thanks }}{% endif %}</p>
+
+  <div class="lane">
+    <div class="pt"><small>{{ L.origin }}</small><b>{{ q.origin.label if q.origin else '—' }}</b></div>
+    <div class="arrow"></div>
+    <div class="pt" style="text-align:right"><small>{{ L.destination }}</small><b>{{ q.destination.label if q.destination else '—' }}</b></div>
+  </div>
+  <div class="facts">
+    <div class="fact"><small>{{ L.equipment }}</small><b>{{ q.equipment_label or '—' }}</b></div>
+    <div class="fact"><small>{{ L.pickup }}</small><b>{{ q.pickup_date_text or L.tbd }}</b></div>
+    <div class="fact"><small>{{ L.miles if q.miles else L.basis }}</small><b>{{ (q.miles ~ ' mi') if q.miles else L.per_load }}</b></div>
+  </div>
+
+  {% if q.status.value == 'lane_not_served' %}
+    <div class="box stop">
+      <h3>{{ L.not_served_t }}</h3>
+      <ul><li>{{ L.not_served_b.format(lane=q.origin.label ~ ' → ' ~ q.destination.label) }}</li></ul>
+    </div>
+  {% endif %}
+
+  {% if q.missing and q.status.value == 'needs_info' %}
+    <div class="box need">
+      <h3>{{ L.need_t }}</h3>
+      <ul>{% for m in q.missing %}<li>{{ missing_text(m, lang) }}</li>{% endfor %}</ul>
+    </div>
+    {% if q.options %}
+      <p style="font-size:13px;margin:0;color:var(--muted)">{{ L.ref }}</p>
+      <div class="opts">
+        {% for o in q.options %}<div class="opt"><small>{{ o.label }}</small><b>${{ "{:,}".format(o.total) }}</b></div>{% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% if q.status.value == 'quoted' %}
+    <table>
+      <tr><th>{{ L.desc }}</th><th class="num">{{ L.amount }}</th></tr>
+      {% for i in q.line_items %}<tr><td>{{ item_label(i) }}</td><td class="num">${{ "{:,.2f}".format(i.amount) }}</td></tr>{% endfor %}
+      <tr class="total"><td>{{ L.total }}</td><td class="num">${{ "{:,.2f}".format(q.total) }}</td></tr>
+    </table>
+  {% endif %}
+
+  {% if q.notices %}
+    <ul class="notes">{% for n in q.notices %}<li>{{ notice_text(n, lang) }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <div class="foot"><span>{{ L.foot_l }}</span><span>{{ L.foot_r }}</span></div>
+</div>
+<script>if (new URLSearchParams(location.search).has('print')) addEventListener('load', () => setTimeout(print, 300));</script>
+</body>
+</html>

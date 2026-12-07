@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Rate card & test data · Tabi Connect demo{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="eyebrow">Transparency</div>
+  <h1>Rate card &amp; <em>test data.</em></h1>
+  <p>Everything the quote assistant charges comes from one file: <code>data/catalog.json</code>. This page reads that same file, so what you see here is exactly what gets priced. Lanes marked <span class="tag brief">brief</span> come from the exercise; lanes marked <span class="tag fictitious">fictitious</span> were invented for this demo.</p>
+</section>
+
+<section class="section">
+  <div class="panel">
+    <h2>How a price is built</h2>
+    <p class="sub">The language model never sees or produces a price. It only turns the message into structured fields.</p>
+    <div class="flow">
+      <div class="flow-step"><b>1 · Customer message</b>Free text in English or Spanish, typed in the chat.</div>
+      <div class="flow-step"><b>2 · LLM extraction</b>OpenAI returns strict JSON: origin, destination, equipment, services. Unknown = <code>null</code>.</div>
+      <div class="flow-step"><b>3 · Rate card lookup</b>Python finds the lane and equipment in <code>catalog.json</code>. Missing data or unknown lane: no price.</div>
+      <div class="flow-step"><b>4 · Total</b>Line haul + each accessorial. The customer confirms, then gets the itemized quote.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Lanes (USD per load, one direction)</h2>
+    <p class="sub">Direction matters: Houston → Dallas and Dallas → Houston are priced separately.</p>
+    <table class="rate-table">
+      <tr><th>Origin</th><th>Destination</th><th class="num">Miles</th><th class="num">Dry Van</th><th class="num">Reefer</th><th class="num">Flatbed</th><th>Source</th><th></th></tr>
+      {% for l in lanes %}
+      <tr>
+        <td><b>{{ l.origin }}</b></td><td><b>{{ l.destination }}</b></td>
+        <td class="num">{{ l.miles }}</td>
+        <td class="num">${{ "{:,}".format(l.dry_van) }}</td>
+        <td class="num">${{ "{:,}".format(l.reefer) }}</td>
+        <td class="num">${{ "{:,}".format(l.flatbed) }}</td>
+        <td><span class="tag {{ l.source }}">{{ l.source }}</span></td>
+        <td><button class="btn btn-ghost btn-sm" data-open-quote data-prefill="I need a quote from {{ l.origin }} to {{ l.destination }}">Quote</button></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <h2>Accessorial services</h2>
+      <p class="sub">Flat fee per load, added on top of the line haul.</p>
+      <table class="rate-table">
+        <tr><th>Service</th><th>What it is</th><th class="num">Price</th><th>Source</th></tr>
+        {% for key, a in accessorials.items() %}
+        <tr><td><b>{{ a.label }}</b></td><td>{{ a.desc }}</td><td class="num">+${{ a.price }}</td><td><span class="tag {{ a.source }}">{{ a.source }}</span></td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Equipment</h2>
+      <p class="sub">Generic words like “truck” or “camión” are not an equipment type: the assistant asks instead of assuming.</p>
+      <table class="rate-table">
+        <tr><th>Type</th><th>Use</th></tr>
+        {% for key, e in equipment.items() %}
+        <tr><td><b>{{ e.label }}</b></td><td>{{ e.desc }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Test requests</h2>
+    <p class="sub">Each one exercises a different rule. Click to send it to the assistant.</p>
+    <div class="samples">
+      {% for s in samples %}
+      <div class="sample">
+        <small>{{ s.title }}</small>
+        <q>{{ s.text }}</q>
+        <span class="expect">Expected: {{ s.expect }}</span>
+        <button class="btn btn-primary btn-sm" data-open-quote data-prefill="{{ s.text }}">Try it in the chat</button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">AI-powered truckload quoting<br>for shippers and brokers</div>
+    <h1>Get a truckload quote<br><em>in seconds, not hours.</em></h1>
+    <p class="lead">Write to us the way you'd write an email. Our assistant reads it, checks the details with you, and prices the load against the live rate card. No forms, no waiting for a callback.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" data-open-quote>Get an instant quote</button>
+      <a class="btn btn-ghost" href="/data">See lanes &amp; rates</a>
+    </div>
+    <ul class="ticks">
+      <li>English or Spanish</li><li>Dry Van, Reefer, Flatbed</li><li>Never guesses a price</li>
+    </ul>
+  </div>
+
+  <div class="hero-visual" aria-hidden="true">
+    <div class="mock-chat">
+      <div class="mock-head"><span class="dot"></span> Quote assistant</div>
+      <div class="mock-msg user">Need a reefer from LA to Phoenix this Friday, team drivers please.</div>
+      <div class="mock-msg bot">
+        <b>Let's double-check:</b>
+        <div class="mock-row"><span>Route</span><b>Los Angeles, CA → Phoenix, AZ</b></div>
+        <div class="mock-row"><span>Equipment</span><b>Reefer</b></div>
+        <div class="mock-row"><span>Services</span><b>Team drivers</b></div>
+      </div>
+      <div class="mock-quote">
+        <small>YOUR QUOTE</small>
+        <b>$2,050.00</b>
+        <span>All-in · valid 7 days</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="stat"><b>{{ counts.lanes }}</b><span>lanes on the demo rate card</span></div>
+  <div class="stat"><b>{{ counts.equipment }}</b><span>equipment types</span></div>
+  <div class="stat"><b>{{ counts.accessorials }}</b><span>accessorial services</span></div>
+  <div class="stat"><b>&lt;10 s</b><span>from message to price</span></div>
+</section>
+
+<section class="how" id="how">
+  <div class="eyebrow">How it works</div>
+  <h2>Three steps. <em>Zero guesswork.</em></h2>
+  <div class="steps">
+    <div class="step-card">
+      <span class="num">1</span>
+      <h3>Tell us about the load</h3>
+      <p>Origin, destination, equipment and any extra services, in your own words. "Flatbed Houston to Miami, hazmat" is enough.</p>
+    </div>
+    <div class="step-card">
+      <span class="num">2</span>
+      <h3>We confirm the details</h3>
+      <p>If something is missing we ask for just that. Before pricing, you see a summary and can change anything with one tap.</p>
+    </div>
+    <div class="step-card">
+      <span class="num">3</span>
+      <h3>Get your price</h3>
+      <p>A clear, itemized quote: line haul plus each service. Download it as a PDF or book the load.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lanes" id="lanes">
+  <div class="lanes-head">
+    <div>
+      <div class="eyebrow light">Popular lanes</div>
+      <h2>Where we move freight <em>today.</em></h2>
+    </div>
+    <a class="btn btn-white" href="/data">Full rate card</a>
+  </div>
+  <div class="lane-grid" id="lane-grid"></div>
+</section>
+
+<section class="cta-final">
+  <h2>Have a load to move?</h2>
+  <p>Paste your request and get a price before your coffee gets cold.</p>
+  <button class="btn btn-primary" data-open-quote>Start a quote</button>
+</section>
+
+<script>
+  // Lane cards come from the same catalog the pricing engine uses.
+  fetch('/api/catalog').then(r => r.json()).then(c => {
+    const grid = document.getElementById('lane-grid');
+    grid.innerHTML = c.lanes.slice(0, 8).map(l => `
+      <button class="lane-card" data-open-quote data-prefill="I need a quote from ${l.origin} to ${l.destination}">
+        <span class="lane-from">${l.origin}</span>
+        <span class="lane-arrow">→</span>
+        <span class="lane-to">${l.destination}</span>
+        <span class="lane-price">from <b>$${Math.min(l.dry_van, l.reefer, l.flatbed).toLocaleString()}</b> · ${l.miles} mi</span>
+      </button>`).join('');
+  });
+</script>
+{% endblock %}

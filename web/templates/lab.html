@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabi Quote · Email to Price</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1B1537; --blue:#0724D0; --accent:#4162E1; --lav:#F4F2FF; --line:#E5E8F6; --soft:#F1F3FD; --muted:#6B6888; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Montserrat, system-ui, sans-serif; color:var(--ink); background:var(--lav); min-height:100vh;
+         background-image: radial-gradient(circle at 85% 0%, #E1E4FF 0, transparent 45%); }
+  header { margin:14px; padding:12px 22px; background:rgba(255,255,255,.85); backdrop-filter:blur(8px); border-radius:16px;
+           display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 24px rgba(27,21,55,.06); }
+  .brand { font-weight:800; font-style:italic; font-size:24px; color:var(--blue); line-height:1; }
+  .brand small { display:block; font-style:normal; font-size:9px; letter-spacing:4px; color:var(--accent); font-weight:600; }
+  .tag { font-size:12px; font-weight:600; color:var(--muted); }
+  .hero { padding:18px 36px 8px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:1.5px; color:var(--blue); text-transform:uppercase; }
+  h1 { font-size:30px; font-weight:800; margin:8px 0 0; }
+  h1 em { color:var(--accent); }
+  main { display:grid; grid-template-columns: 1fr 1fr 1.35fr; gap:16px; padding:18px 36px 36px; }
+  .card { background:#fff; border-radius:18px; padding:20px; box-shadow:0 4px 24px rgba(27,21,55,.06); display:flex; flex-direction:column; min-height:560px; }
+  .card h2 { font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:700; display:flex; justify-content:space-between; align-items:center; }
+  .step { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--blue); color:#fff; font-size:11px; margin-right:8px; }
+  .samples { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .chip { border:1px solid var(--line); background:var(--soft); color:var(--ink); border-radius:999px; padding:6px 12px; font:600 12px Montserrat; cursor:pointer; }
+  .chip:hover { border-color:var(--accent); color:var(--blue); }
+  textarea { flex:1; width:100%; border:1px solid var(--line); border-radius:12px; padding:14px; font:14px/1.5 Montserrat; color:var(--ink); resize:none; background:#FCFCFF; }
+  textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+  #json { font:12.5px/1.5 ui-monospace, Menlo, monospace; background:#13102A; color:#D6DBFF; }
+  .btn { margin-top:12px; background:var(--blue); color:#fff; border:none; border-radius:12px; padding:14px 18px; font:700 15px Montserrat; cursor:pointer; }
+  .btn:hover { background:#051BA6; }
+  .btn.ghost { background:var(--soft); color:var(--blue); }
+  .btn:disabled { opacity:.6; cursor:wait; }
+  .hint { font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+  iframe { flex:1; width:100%; border:1px solid var(--line); border-radius:12px; background:#fff; }
+  .empty { flex:1; display:grid; place-items:center; text-align:center; color:var(--muted); font-size:14px; border:2px dashed var(--line); border-radius:12px; padding:20px; }
+  .err { background:#FEF2F2; color:#B91C1C; border-radius:10px; padding:10px 12px; font-size:13px; margin-top:10px; display:none; }
+  .small-btn { font:700 11px Montserrat; border:none; background:var(--soft); color:var(--blue); border-radius:8px; padding:6px 10px; cursor:pointer; text-transform:none; letter-spacing:0; }
+  .rates { margin:0 36px 40px; background:linear-gradient(120deg,#0724D0,#4162E1 60%,#7C93F0); border-radius:18px; padding:22px 26px; color:#fff; }
+  .rates h3 { margin:0 0 12px; font-weight:800; }
+  .rates table { width:100%; border-collapse:collapse; font-size:13px; }
+  .rates th, .rates td { padding:8px 6px; text-align:left; border-bottom:1px solid rgba(255,255,255,.2); }
+  .rates th { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; opacity:.8; }
+  .rates .acc { margin-top:12px; font-size:13px; opacity:.95; }
+  @media (max-width: 1100px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Tabi<small>CONNECT</small></div>
+  <div class="tag">Quote prototype · Email → Price</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">AI extraction · deterministic pricing</div>
+  <h1>Turn a freight email <em>into a price.</em></h1>
+</section>
+
+<main>
+  <section class="card">
+    <h2><span><span class="step">1</span>Customer email</span></h2>
+    <div class="samples">
+      {% for s in samples %}<button class="chip" data-i="{{ loop.index0 }}">Email {{ loop.index }}</button>{% endfor %}
+    </div>
+    <textarea id="email" placeholder="Paste a customer email…"></textarea>
+    <button class="btn" id="go">Extract &amp; quote</button>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="card">
+    <h2><span><span class="step">2</span>LLM extraction (JSON)</span></h2>
+    <textarea id="json" spellcheck="false" placeholder="The structured JSON the LLM extracts appears here. You can edit it and re-price without calling the LLM."></textarea>
+    <button class="btn ghost" id="reprice">Re-price edited JSON (no LLM)</button>
+    <div class="hint">The LLM only reads the email. Prices come from the rate card in Python, so editing this JSON is the fastest way to test the pricing rules.</div>
+  </section>
+
+  <section class="card">
+    <h2><span><span class="step">3</span>Customer quote</span><button class="small-btn" id="print">Print / PDF</button></h2>
+    <div class="empty" id="empty">Pick a sample email and hit <b>&nbsp;Extract &amp; quote</b>.</div>
+    <iframe id="quote" style="display:none" title="Quote"></iframe>
+  </section>
+</main>
+
+<section class="rates">
+  <h3>Rate card</h3>
+  <table>
+    <tr><th>Lane</th><th>Dry Van</th><th>Reefer</th><th>Flatbed</th></tr>
+    {% for l in lanes %}<tr><td>{{ l.origin }} → {{ l.destination }}</td><td>${{ "{:,}".format(l.dry_van) }}</td><td>${{ "{:,}".format(l.reefer) }}</td><td>${{ "{:,}".format(l.flatbed) }}</td></tr>{% endfor %}
+  </table>
+  <div class="acc">Accessorials: {% for k, v in accessorials.items() %}{{ k }} +${{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</div>
+</section>
+
+<script>
+  const samples = {{ samples | tojson }};
+  const $ = (id) => document.getElementById(id);
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => { $('email').value = samples[b.dataset.i]; });
+
+  function show(data) {
+    $('json').value = JSON.stringify(data.extraction, null, 2);
+    $('empty').style.display = 'none';
+    $('quote').style.display = 'block';
+    $('quote').srcdoc = data.quote_html;
+  }
+  async function call(url, body, btn) {
+    $('err').style.display = 'none';
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Working…';
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await r.json();
+      if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail));
+      show(data);
+    } catch (e) { $('err').textContent = e.message; $('err').style.display = 'block'; }
+    finally { btn.disabled = false; btn.textContent = label; }
+  }
+  $('go').onclick = () => call('/api/quote', { email: $('email').value }, $('go'));
+  $('reprice').onclick = () => {
+    let parsed; try { parsed = JSON.parse($('json').value); } catch { $('err').textContent = 'JSON is not valid.'; $('err').style.display = 'block'; return; }
+    call('/api/price', parsed, $('reprice'));
+  };
+  $('print').onclick = () => $('quote').contentWindow && $('quote').contentWindow.print();
+</script>
+</body>
+</html>

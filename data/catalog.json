@@ -1,0 +1,40 @@
+{
+  "_about": "Rate card for the demo. Lanes tagged 'brief' come from the exercise; lanes tagged 'fictitious' were invented for the demo. Prices are USD per load, one direction only.",
+  "equipment": {
+    "dry_van": {"label": "Dry Van", "label_es": "Caja seca (Dry Van)", "desc": "Enclosed trailer for general freight", "desc_es": "Remolque cerrado para carga general"},
+    "reefer":  {"label": "Reefer", "label_es": "Refrigerado (Reefer)", "desc": "Temperature-controlled trailer", "desc_es": "Remolque con temperatura controlada"},
+    "flatbed": {"label": "Flatbed", "label_es": "Plataforma (Flatbed)", "desc": "Open deck for oversized loads", "desc_es": "Plataforma abierta para carga sobredimensionada"}
+  },
+  "accessorials": {
+    "liftgate":        {"label": "Liftgate", "label_es": "Liftgate (plataforma elevadora)", "price": 75,  "source": "brief", "desc": "Hydraulic lift for docks-less pickup or delivery"},
+    "hazmat":          {"label": "Hazmat", "label_es": "Materiales peligrosos (Hazmat)", "price": 250, "source": "brief", "desc": "Certified driver and placards for hazardous materials"},
+    "team_drivers":    {"label": "Team drivers", "label_es": "Equipo de 2 conductores", "price": 600, "source": "brief", "desc": "Two drivers, non-stop transit"},
+    "inside_delivery": {"label": "Inside delivery", "label_es": "Entrega en interior", "price": 150, "source": "fictitious", "desc": "Driver moves freight inside the building"},
+    "tarping":         {"label": "Tarping", "label_es": "Lona (tarping)", "price": 125, "source": "fictitious", "desc": "Tarp cover for flatbed freight"}
+  },
+  "lanes": [
+    {"origin": ["Dallas", "TX"],      "destination": ["Atlanta", "GA"],        "miles": 781,  "source": "brief",      "rates": {"dry_van": 1850, "reefer": 2300, "flatbed": 2100}},
+    {"origin": ["Chicago", "IL"],     "destination": ["Atlanta", "GA"],        "miles": 716,  "source": "brief",      "rates": {"dry_van": 1700, "reefer": 2150, "flatbed": 1950}},
+    {"origin": ["Houston", "TX"],     "destination": ["Miami", "FL"],          "miles": 1187, "source": "brief",      "rates": {"dry_van": 2400, "reefer": 2950, "flatbed": 2700}},
+    {"origin": ["Los Angeles", "CA"], "destination": ["Phoenix", "AZ"],        "miles": 373,  "source": "fictitious", "rates": {"dry_van": 1150, "reefer": 1450, "flatbed": 1350}},
+    {"origin": ["Los Angeles", "CA"], "destination": ["Las Vegas", "NV"],      "miles": 270,  "source": "fictitious", "rates": {"dry_van": 950,  "reefer": 1200, "flatbed": 1100}},
+    {"origin": ["Atlanta", "GA"],     "destination": ["Charlotte", "NC"],      "miles": 245,  "source": "fictitious", "rates": {"dry_van": 900,  "reefer": 1150, "flatbed": 1050}},
+    {"origin": ["Chicago", "IL"],     "destination": ["Detroit", "MI"],        "miles": 283,  "source": "fictitious", "rates": {"dry_van": 950,  "reefer": 1200, "flatbed": 1100}},
+    {"origin": ["Dallas", "TX"],      "destination": ["Houston", "TX"],        "miles": 239,  "source": "fictitious", "rates": {"dry_van": 850,  "reefer": 1100, "flatbed": 1000}},
+    {"origin": ["Houston", "TX"],     "destination": ["Dallas", "TX"],         "miles": 239,  "source": "fictitious", "rates": {"dry_van": 800,  "reefer": 1050, "flatbed": 950}},
+    {"origin": ["Miami", "FL"],       "destination": ["Atlanta", "GA"],        "miles": 662,  "source": "fictitious", "rates": {"dry_van": 1500, "reefer": 1900, "flatbed": 1750}},
+    {"origin": ["Newark", "NJ"],      "destination": ["Boston", "MA"],         "miles": 225,  "source": "fictitious", "rates": {"dry_van": 1100, "reefer": 1400, "flatbed": 1300}},
+    {"origin": ["Seattle", "WA"],     "destination": ["Portland", "OR"],       "miles": 174,  "source": "fictitious", "rates": {"dry_van": 750,  "reefer": 950,  "flatbed": 900}},
+    {"origin": ["Denver", "CO"],      "destination": ["Salt Lake City", "UT"], "miles": 520,  "source": "fictitious", "rates": {"dry_van": 1450, "reefer": 1800, "flatbed": 1650}},
+    {"origin": ["Memphis", "TN"],     "destination": ["Nashville", "TN"],      "miles": 212,  "source": "fictitious", "rates": {"dry_van": 800,  "reefer": 1000, "flatbed": 950}}
+  ],
+  "sample_requests": [
+    {"title": "Brief #1 · complete request", "text": "Hi, need a dry van from Dallas TX to Atlanta GA, picking up Tuesday. Liftgate at delivery. Thanks, Mark", "expect": "Quoted: $1,925"},
+    {"title": "Brief #2 · Spanish, no states", "text": "Buenas, necesito cotización para un flatbed de Houston a Miami. Carga hazmat. Gracias.", "expect": "Quoted: $2,950"},
+    {"title": "Brief #3 · equipment missing", "text": "Hey, what would it cost to move a truck from Chicago to Atlanta?", "expect": "Asks for equipment, shows 3 options"},
+    {"title": "Fictitious · reefer with team", "text": "Need a reefer LA to Phoenix this Friday, team drivers please. - Sarah, FreshCo", "expect": "Quoted: $2,050"},
+    {"title": "Fictitious · lane not served", "text": "Can you price a dry van from Denver to Chicago?", "expect": "Lane not served, suggests Denver lanes"},
+    {"title": "Fictitious · unlisted service", "text": "Flatbed Newark NJ to Boston, needs tarping and white-glove setup", "expect": "Quoted with tarping; flags 'white-glove' as not priced"},
+    {"title": "Fictitious · nothing useful", "text": "Hola, ¿cuánto cuesta un envío?", "expect": "Asks for origin, destination and equipment"}
+  ]
+}
